@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OracleEdge AI — Evidence-Mining &amp; Bayesian Prediction Market Agent</title>
+  <style>
+    :root {
+      --bg: #080c16; --card: #11172a; --border: #232e4d;
+      --mint: #14f195; --purple: #9945ff; --cyan: #38bdf8; --red: #ff4d6d; --gold: #fbbf24;
+      --text: #eef2ff; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: Inter, Segoe UI, system-ui, sans-serif; }
+    body { margin: 0; color: var(--text); background: radial-gradient(circle at 12% 10%, rgba(56,189,248,.16), transparent 36%), radial-gradient(circle at 88% 85%, rgba(20,241,149,.12), transparent 36%), var(--bg); }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 20px 60px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .brand h1 { margin: 0; font-size: 28px; letter-spacing: -.4px; }
+    .brand span { color: var(--mint); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+    .pill { padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--mint); color: var(--mint); background: rgba(20,241,149,.08); }
+    .tele-bar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; background: #0d1324; border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
+    .tele-bar strong { color: var(--text); font-family: Consolas, monospace; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); margin-right: 6px; }
+    .dot.off { background: var(--red); }
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .kpi-label { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 5px; }
+    .mint { color: var(--mint); } .cyan { color: var(--cyan); } .red { color: var(--red); } .gold { color: var(--gold); }
+    .main-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 18px; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 15.5px; }
+    .mkt-item { width: 100%; text-align: left; background: #0d1324; border: 1px solid var(--border); color: var(--text); padding: 11px 13px; border-radius: 12px; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mkt-item.selected { border-color: var(--mint); background: rgba(20,241,149,.06); }
+    .mkt-item:hover { border-color: var(--cyan); }
+    .odds { font-family: Consolas, monospace; font-size: 13px; font-weight: 800; color: var(--cyan); white-space: nowrap; }
+    .sim-btn { width: 100%; text-align: left; background: #0d1324; border: 1px solid var(--border); color: var(--text); padding: 10px 13px; border-radius: 11px; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sim-btn:hover { border-color: var(--purple); }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .tag-ok { background: rgba(20,241,149,.15); color: var(--mint); }
+    .tag-bad { background: rgba(255,77,109,.15); color: var(--red); }
+    .trace { background: #090d18; border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-family: Consolas, monospace; font-size: 11.5px; min-height: 120px; max-height: 210px; overflow: auto; white-space: pre-wrap; color: #c7d2fe; margin-top: 8px; }
+    .btn { border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
+    .btn-ghost { background: #1c243d; color: var(--text); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>OracleEdge <span>AI</span></h1>
+        <p>Evidence-Mining, Bayesian Mispricing &amp; Quarter-Kelly Prediction Market Agent (Delphi Arena + Solana)</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="pill">DELPHI ARENA + SOLANA DEVNET</span>
+        <button class="btn btn-ghost" onclick="resetAll()">Reset Ledger</button>
+      </div>
+    </header>
+
+    <div class="tele-bar">
+      <span><span id="pmDot" class="dot"></span>Polymarket Feed: <strong id="pmStatus">Connecting...</strong></span>
+      <span><span id="solDot" class="dot"></span>Solana Devnet: <strong id="solStatus">Connecting...</strong></span>
+      <span>Live Slot: <strong id="solSlot">-</strong></span>
+      <span>Blockhash: <strong id="solHash">-</strong></span>
+      <span>Delphi Arena Quota: <strong id="arenaProg">0/10 subs • 0/3 mkts</strong></span>
+    </div>
+
+    <div class="grid4">
+      <div class="card"><div class="kpi-label">Accepted High-Signal Evidence</div><div class="kpi-val mint" id="kAcc">0</div></div>
+      <div class="card"><div class="kpi-label">Spam / Duplicates Filtered</div><div class="kpi-val red" id="kRej">0</div></div>
+      <div class="card"><div class="kpi-label">Total Info Gain (KL Bits)</div><div class="kpi-val cyan" id="kBits">0.000</div></div>
+      <div class="card"><div class="kpi-label">Unique Markets Mined</div><div class="kpi-val gold" id="kMkts">0 / 3</div></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>1. Live Prediction Market Scanner (Click to Target)</h2>
+        <div id="marketList">Loading live Polymarket markets...</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Evidence Mining &amp; Anti-Spam Pipeline</h2>
+        <div id="selectedMktLabel" style="font-size:12px;color:var(--mint);margin-bottom:10px;">Target Market: Loading...</div>
+        <button class="sim-btn" onclick="mine('official-macro')">
+          <div><strong>Mine Primary Official Filing</strong><br><small style="color:var(--muted)">federalreserve.gov • Official Tier (w=0.95) • Bayesian NO update</small></div>
+          <span class="tag tag-ok">EXPECTED: ACCEPT</span>
+        </button>
+        <button class="sim-btn" onclick="mine('onchain-whale')">
+          <div><strong>Mine Verifiable On-Chain Telemetry</strong><br><small style="color:var(--muted)">defillama.com • On-Chain Tier (w=0.85) • Bayesian YES update</small></div>
+          <span class="tag tag-ok">EXPECTED: ACCEPT</span>
+        </button>
+        <button class="sim-btn" onclick="mine('duplicate-spam')">
+          <div><strong>Submit Recycled Duplicate URL</strong><br><small style="color:var(--muted)">Same federalreserve.gov URL • Delphi awards $0 for duplicates</small></div>
+          <span class="tag tag-bad">TEST DEDUP GUARD</span>
+        </button>
+        <button class="sim-btn" onclick="mine('unverified-rumor')">
+          <div><strong>Submit Unverified Social Rumor</strong><br><small style="color:var(--muted)">Low-credibility chatter • Filtered by KL Info-Gain threshold</small></div>
+          <span class="tag tag-bad">TEST NOISE FILTER</span>
+        </button>
+        <div id="traceBox" class="trace">Select any live market on the left and trigger an evidence-mining run above to see Bayesian log-odds updates, KL divergence info gain, Quarter-Kelly sizing, Delphi competition headers, and Solana Devnet commitment hashes.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2>3. On-Chain Anchored Evidence &amp; Forecast Commitment Ledger</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Market</th><th>Prior → Post</th><th>Edge</th><th>Info Gain</th><th>Q-Kelly</th><th>Solana Slot</th><th>Status / Reason</th></tr></thead>
+        <tbody id="ledgerBody"><tr><td colspan="8" style="color:var(--muted)">No evidence mined yet. Run a scenario above.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let selectedMarketId = null;
+    async function refresh() {
+      const s = await (await fetch('/api/state')).json();
+      render(s);
+    }
+    function render(s) {
+      document.getElementById('pmDot').className = s.polymarket.connected ? 'dot' : 'dot off';
+      document.getElementById('pmStatus').textContent = s.polymarket.connected ? `LIVE (${s.polymarket.count} mkts • ${s.polymarket.latency_ms}ms)` : 'FALLBACK';
+      document.getElementById('solDot').className = s.solana.connected ? 'dot' : 'dot off';
+      document.getElementById('solStatus').textContent = s.solana.connected ? `LIVE (${s.solana.latency_ms}ms)` : 'OFFLINE';
+      document.getElementById('solSlot').textContent = s.solana.slot ? s.solana.slot.toLocaleString() : '-';
+      document.getElementById('solHash').textContent = s.solana.blockhash ? s.solana.blockhash.slice(0, 14) + '...' : '-';
+
+      const a = s.arena;
+      document.getElementById('arenaProg').textContent = `${a.accepted_submissions}/10 subs • ${a.unique_markets}/3 mkts`;
+      document.getElementById('kAcc').textContent = a.accepted_submissions;
+      document.getElementById('kRej').textContent = a.rejected_noise_or_dupes;
+      document.getElementById('kBits').textContent = a.total_info_gain_bits.toFixed(3);
+      document.getElementById('kMkts').textContent = `${a.unique_markets} / 3`;
+
+      if (!selectedMarketId && s.markets.length) selectedMarketId = s.markets[0].id;
+      const mList = document.getElementById('marketList');
+      mList.innerHTML = s.markets.slice(0, 6).map(m => {
+        const isSel = String(m.id) === String(selectedMarketId);
+        const pct = (m.yes_prob * 100).toFixed(1);
+        const vol = m.volume_24h >= 1e6 ? `$${(m.volume_24h/1e6).toFixed(2)}M` : `$${Math.round(m.volume_24h/1e3)}K`;
+        return `
+          <button class="mkt-item ${isSel ? 'selected' : ''}" onclick="selectMkt('${m.id}')">
+            <div><strong style="font-size:13px;">${m.question}</strong><br><small style="color:var(--muted)">24h Vol: ${vol} • Liq: $${Math.round(m.liquidity).toLocaleString()}</small></div>
+            <div class="odds">${pct}% YES</div>
+          </button>`;
+      }).join('');
+
+      const activeM = s.markets.find(m => String(m.id) === String(selectedMarketId)) || s.markets[0];
+      if (activeM) {
+        document.getElementById('selectedMktLabel').textContent = `Target Market: ${activeM.question} (Prior YES: ${(activeM.yes_prob*100).toFixed(1)}%)`;
+      }
+
+      const tbody = document.getElementById('ledgerBody');
+      if (!s.records.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">No evidence mined yet. Run a scenario above.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = s.records.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td title="${r.market_question}">${r.market_question.slice(0, 34)}${r.market_question.length > 34 ? '...' : ''}</td>
+          <td>${(r.prior_yes*100).toFixed(1)}% → ${(r.posterior_yes*100).toFixed(1)}%</td>
+          <td>${r.edge_pct.toFixed(1)}%</td>
+          <td>${r.info_gain_bits.toFixed(3)} b</td>
+          <td>${r.kelly_pct.toFixed(2)}%</td>
+          <td>${r.solana_slot ? r.solana_slot.toLocaleString() : '-'}</td>
+          <td><span class="tag ${r.status === 'ACCEPTED' ? 'tag-ok' : 'tag-bad'}">${r.status}</span> <small style="color:var(--muted)">${r.status === 'ACCEPTED' ? (r.commitment_hash || '').slice(0, 14) + '...' : r.reason.split(':')[0]}</small></td>
+        </tr>
+      `).join('');
+    }
+    function selectMkt(id) { selectedMarketId = id; refresh(); }
+    async function mine(scenario) {
+      const res = await (await fetch('/api/evidence/mine', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ scenario, market_id: selectedMarketId })
+      })).json();
+      render(res.state);
+      document.getElementById('traceBox').textContent = JSON.stringify({
+        accepted: res.accepted,
+        reason: res.record.reason,
+        bayesian_update: `${(res.record.prior_yes*100).toFixed(1)}% -> ${(res.record.posterior_yes*100).toFixed(1)}%`,
+        info_gain_bits: res.record.info_gain_bits,
+        quarter_kelly_pct: res.record.kelly_pct,
+        solana_slot: res.record.solana_slot,
+        commitment_hash: res.record.commitment_hash,
+        delphi_competition_payload: res.delphi_payload
+      }, null, 2);
+    }
+    async function resetAll() {
+      const s = await (await fetch('/api/reset', { method: 'POST' })).json();
+      render(s);
+      document.getElementById('traceBox').textContent = 'Ledger reset.';
+    }
+    refresh();
+  </script>
+</body>
+</html>
