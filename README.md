@@ -1,6 +1,8 @@
 # OracleEdge AI — Evidence-Mining & Bayesian Prediction Market Agent
 
 **Live Interactive Browser Sandbox (GitHub Pages):** `https://briantrivo.github.io/oracle-edge-ai/`  
+**Demo Video (1080p Walkthrough):** `https://youtu.be/eqwmRhSRNkY`  
+**DoraHacks BUIDL:** `https://dorahacks.io/build/52392`  
 **Live Data & On-Chain Feeds:**
 - **Polymarket Gamma Public API** (`https://gamma-api.polymarket.com/markets`) — live active binary market odds, 24h volume & liquidity
 - **Solana Devnet JSON-RPC** (`https://api.devnet.solana.com`) — live slot & blockhash forecast commitment anchoring
